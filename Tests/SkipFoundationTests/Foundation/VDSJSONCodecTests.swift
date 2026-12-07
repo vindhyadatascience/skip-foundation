@@ -33,7 +33,7 @@ final class VDSJSONCodecTests: XCTestCase {
     func testUnicodeEscapesNullBooleansAndExactSignedIntegers() throws {
         let data = Data(#"{"text":"\uD83C\uDFB5\u0000é漢字","values":[-9223372036854775808,9223372036854775807],"flag":true,"missing":null}"#.utf8)
         let decoded = try JSONDecoder().decode(VDSJSONFields.self, from: data)
-        XCTAssertEqual(decoded.text, "🎵\0é漢字")
+        XCTAssertEqual(decoded.text, "🎵\u{0000}é漢字")
         XCTAssertEqual(decoded.values, [Int64.min, Int64.max])
         XCTAssertTrue(decoded.flag)
         XCTAssertNil(decoded.missing)
@@ -51,7 +51,7 @@ final class VDSJSONCodecTests: XCTestCase {
     func testNegativeZeroNumericSignIsRetained() throws {
         for text in ["-0", "-0.0", "-0e5"] {
             let number = try JSONDecoder().decode(Double.self, from: Data(text.utf8))
-            XCTAssertEqual(number, 0.0)
+            XCTAssertTrue(number == 0.0)
             XCTAssertEqual(1.0 / number, -Double.infinity)
         }
     }
@@ -77,7 +77,7 @@ final class VDSJSONCodecTests: XCTestCase {
     }
 
     func testEscapedStringsRoundTripThroughBothCodecs() throws {
-        let text = "🎵\0é漢字\n\r\t\u{08}\u{0c}\"\\/"
+        let text = "🎵\u{0000}é漢字\n\r\t\u{0008}\u{000c}\"\\/"
         let data = try JSONEncoder().encode([text])
         XCTAssertEqual(try JSONDecoder().decode([String].self, from: data), [text])
         let serialized = try JSONSerialization.data(withJSONObject: ["text": text])

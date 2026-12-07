@@ -378,7 +378,7 @@ final class LocaleTests: XCTestCase {
                 }
                 // Xcode 26 omits untranslated keys; Xcode 27 emits them as English fallbacks (https://github.com/skiptools/skip-foundation/issues/140)
                 let extraAR = Set((actualAR ?? [:]).keys).subtracting(expectedAR.keys)
-                XCTAssertTrue(extraAR.isEmpty || extraAR == ["lower-case %@ string"], "Unexpected extra keys: \(extraAR)")
+                XCTAssertTrue(extraAR.isEmpty || (extraAR.count == 1 && extraAR.contains("lower-case %@ string")), "Unexpected extra keys: \(extraAR)")
                 if let fallback = actualAR?["lower-case %@ string"] {
                     XCTAssertEqual(fallback, "lower-case %@ string")
                 }
@@ -407,7 +407,7 @@ final class LocaleTests: XCTestCase {
                 }
                 // Xcode 26 omits untranslated keys; Xcode 27 emits them as English fallbacks (https://github.com/skiptools/skip-foundation/issues/140)
                 let extraFR = Set((actualFR ?? [:]).keys).subtracting(expectedFR.keys)
-                XCTAssertTrue(extraFR.isEmpty || extraFR == ["lower-case %@ string"], "Unexpected extra keys: \(extraFR)")
+                XCTAssertTrue(extraFR.isEmpty || (extraFR.count == 1 && extraFR.contains("lower-case %@ string")), "Unexpected extra keys: \(extraFR)")
                 if let fallback = actualFR?["lower-case %@ string"] {
                     XCTAssertEqual(fallback, "lower-case %@ string")
                 }

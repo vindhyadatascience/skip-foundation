@@ -13,10 +13,11 @@ final class VDSJSONDictionaryKeyTests: XCTestCase {
         let raw: [String: Int] = ["z": 2, "a": 1]
         let erased: [AnyHashable: Int] = [("z" as AnyHashable): 2, ("a" as AnyHashable): 1]
         let objects: [Any] = [raw, erased]
-        let formats: [JSONSerialization.WritingOptions] = [[], [.sortedKeys], [.sortedKeys, .prettyPrinted]]
+        let sortedPretty = JSONSerialization.WritingOptions.sortedKeys.union(JSONSerialization.WritingOptions.prettyPrinted)
         for object in objects {
             XCTAssertTrue(JSONSerialization.isValidJSONObject(object))
-            for format in formats {
+            for formatIndex in 0..<3 {
+                let format = formatIndex == 0 ? JSONSerialization.WritingOptions(rawValue: UInt(0)) : (formatIndex == 1 ? JSONSerialization.WritingOptions.sortedKeys : sortedPretty)
                 let data = try JSONSerialization.data(withJSONObject: object, options: format)
                 XCTAssertEqual(try JSONDecoder().decode([String: Int].self, from: data), raw)
             }

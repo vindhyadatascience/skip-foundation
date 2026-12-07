@@ -24,3 +24,12 @@ unchanged from 1.4.9 (skip >= 1.9.6, skip-lib >= 1.4.1), so nothing dropped or a
 - TestURLRequest.swift: kept "options" -> "OPTIONS" (our normalization patch).
 - VDSLocalizationInterpolationTests.swift: `let float: Float = 2.5` became `Float(2.5)` because the newer skip
   compiler (1.9.24) rejects untyped Float literals.
+
+### Compatibility fixes found while testing on skip 1.9.24 / skip-lib 1.4.5 / skip-unit 1.8.2
+All are Skip-transpiler strictness issues in OUR code, not 1.5.0 changes:
+- JSONEncoder.swift: pattern bindings `case .nestedObject(let object)` transpiled to an unescaped Kotlin keyword;
+  renamed to `nestedObj` (two sites).
+- Tests: Float literals, `\0` and `\u{08}` string escapes, `seek(toOffset:)`/`truncate(atOffset:)` literals
+  (now UInt64(...)), a typed `[WritingOptions]` array literal, `XCTAssertEqual(-0.0, 0.0)` (JVM treats them as
+  different; now `number == 0.0`), and Set == array-literal comparison in LocaleTests.
+- Result: `swift test` 1373 tests, 14 skipped, 0 failures (includes XCSkipTests JVM run).

@@ -197,7 +197,7 @@ private enum JSONFuture {
                 switch future {
                 case .value(let value): result.append(value)
                 case .nestedArray(let array): result.append(JSONValue.array(array.values))
-                case .nestedObject(let object): result.append(JSONValue.object(object.values))
+                case .nestedObject(let nestedObj): result.append(JSONValue.object(nestedObj.values))
                 case .encoder(let encoder): result.append(encoder.value ?? JSONValue.object([:]))
                 }
                 index += 1
@@ -273,7 +273,7 @@ private enum JSONFuture {
                 switch future {
                 case .value(let value): result[key] = value
                 case .nestedArray(let array): result[key] = JSONValue.array(array.values)
-                case .nestedObject(let object): result[key] = JSONValue.object(object.values)
+                case .nestedObject(let nestedObj): result[key] = JSONValue.object(nestedObj.values)
                 case .encoder(let encoder): result[key] = encoder.value ?? JSONValue.object([:])
                 }
             }
