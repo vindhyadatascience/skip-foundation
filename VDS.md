@@ -1,0 +1,26 @@
+# VDS fork record (vindhyadatascience/skip-foundation)
+
+## 1.5.0 port (branch vds/1.5.0, bead RNABrowser-58ug)
+
+Upstream 1.5.0 was merged into 1.4.9-vds.1 (merge commit on vds/1.5.0). Upstream's Package.swift is
+unchanged from 1.4.9 (skip >= 1.9.6, skip-lib >= 1.4.1), so nothing dropped or added there.
+
+### Patches carried (all of `git log 1.4.9..1.4.9-vds.1`; none dropped)
+- b5f1375 / d97555f FileManager: attributesOfItem modificationDate reads lastModifiedTime (upstream 1.5.0 still
+  uses creationTime at FileManager.swift:95), size read as Int64, searchPathForDirectories/urls(for:) with
+  applicationSupportDirectory and OptionSet domain masks (fiea.9).
+- 745f94d, d6d9553 SkipLib pins (superseded by f89c00f: upstream version ranges; app pins revisions).
+- da04841 URLRequest header mutation and OPTIONS normalization parity (+ VDSURLRequestParityTests).
+- ed1ea49 Streaming JSON (VDSJSONStreamParser.kt etc.), file streaming (FileHandle), native-style formatting.
+- 1e5570b public URLQueryItem(name:value:) (upstream 1.5.0 still has only the internal memberwise init).
+- da57b69, 219be9b JSON object keys as raw Strings (fiea.30) and its test.
+- c0d66bf malformed Skip warning directives repaired.
+- efa2993 / 42eda63 VDS localization reconciled with editable attributed strings (1.4.9).
+
+### Conflicts and resolution
+- URLComponents.swift: upstream deleted URLQueryItem.from/queryString (rewrote URLComponents query encoding);
+  kept our public init, dropped the now-unused statics.
+- LocaleTests.swift: took upstream's tolerant Xcode 27 fallback-key assertions.
+- TestURLRequest.swift: kept "options" -> "OPTIONS" (our normalization patch).
+- VDSLocalizationInterpolationTests.swift: `let float: Float = 2.5` became `Float(2.5)` because the newer skip
+  compiler (1.9.24) rejects untyped Float literals.

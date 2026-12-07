@@ -20,7 +20,7 @@ final class VDSLocalizationInterpolationTests: XCTestCase {
 
     func testLocalizationValueKeepsFloatingPointFormatterArguments() {
         let double: Double = 1.5
-        let float: Float = 2.5
+        let float = Float(2.5)
         let value: String.LocalizationValue = "VDS decimals \(double) and \(float)"
         let expected = "VDS decimals " + String(format: "%f", locale: Locale.current, double)
             + " and " + String(format: "%f", locale: Locale.current, float)
@@ -31,7 +31,7 @@ final class VDSLocalizationInterpolationTests: XCTestCase {
     func testDirectResourceInterpolationKeepsRawNumericTypes() {
         let count = 7
         let double = 3.5
-        let float: Float = 2.25
+        let float = Float(2.25)
         let name = "alpha"
         let resource: LocalizedStringResource = "VDS direct \(count) / \(double) / \(float) / \(name)"
         let expected = "VDS direct 7 / " + String(format: "%f", locale: Locale.current, double)
