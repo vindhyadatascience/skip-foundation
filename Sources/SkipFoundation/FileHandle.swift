@@ -1,5 +1,4 @@
 // Copyright 2026 Vindhya Data Science
-// SPDX-License-Identifier: MPL-2.0
 #if SKIP
 
 /// Seekable file I/O with packed byte buffers. Opening a writing/updating handle

@@ -33,3 +33,11 @@ All are Skip-transpiler strictness issues in OUR code, not 1.5.0 changes:
   (now UInt64(...)), a typed `[WritingOptions]` array literal, `XCTAssertEqual(-0.0, 0.0)` (JVM treats them as
   different; now `number == 0.0`), and Set == array-literal comparison in LocaleTests.
 - Result: `swift test` 1373 tests, 14 skipped, 0 failures (includes XCSkipTests JVM run).
+
+### Licence and URL accessors (RNABrowser-58ug phase 2)
+- Our patches follow upstream's Apache-2.0 licence: removed `SPDX-License-Identifier: MPL-2.0` from FileHandle.swift, the three
+  VDSJSON*.kt files and the VDS* test files.
+- Android `URL.query` and `URL.fragment` returned the decoded text; Foundation returns them percent-encoded (the decoded form is
+  `query(percentEncoded: false)` / `fragment(percentEncoded: false)`). Now both return the raw form. `URL.path` (decoded, trailing
+  slash trimmed) already matched; `URL.user`/`password` are unavailable on Android (unchanged). New `VDSURLAccessorTests` runs on
+  both runtimes. `swift test`: 1374 tests, 14 skipped, 0 failures.

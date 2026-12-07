@@ -299,7 +299,8 @@ public struct URL : Hashable, CustomStringConvertible, Codable, KotlinConverting
     }
 
     public var query: String? {
-        return absoluteURL.platformValue.query
+        // Like Foundation, the legacy query stays percent-encoded; query(percentEncoded: false) decodes it
+        return absoluteURL.platformValue.rawQuery
     }
 
     public func query(percentEncoded: Bool = true) -> String? {
@@ -327,7 +328,8 @@ public struct URL : Hashable, CustomStringConvertible, Codable, KotlinConverting
     }
 
     public var fragment: String? {
-        return absoluteURL.platformValue.fragment
+        // Like Foundation, the legacy fragment stays percent-encoded; fragment(percentEncoded: false) decodes it
+        return absoluteURL.platformValue.rawFragment
     }
 
     public func fragment(percentEncoded: Bool = true) -> String? {

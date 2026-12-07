@@ -1,5 +1,4 @@
 // Copyright 2026 Vindhya Data Science
-// SPDX-License-Identifier: MPL-2.0
 package skip.foundation
 
 /** Write UTF-8 directly into the packed output, escaping only JSON syntax. */
