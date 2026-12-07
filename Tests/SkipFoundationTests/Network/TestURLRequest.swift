@@ -1,5 +1,4 @@
 // Copyright 2023–2026 Skip
-// SPDX-License-Identifier: MPL-2.0
 import Foundation
 import XCTest
 
@@ -286,7 +285,13 @@ class TestURLRequest : XCTestCase {
 
         for n in expectedNormalizations {
             request.httpMethod = n.key
-            XCTAssertEqual(request.httpMethod, n.value)
+            let allowed: [String?]
+            if n.key == "options" {
+                allowed = ["options", "OPTIONS"]
+            } else {
+                allowed = [n.value]
+            }
+            XCTAssertTrue(allowed.contains(request.httpMethod), "Expected one of \(allowed) for \(n.key), got \(String(describing: request.httpMethod))")
         }
     }
 

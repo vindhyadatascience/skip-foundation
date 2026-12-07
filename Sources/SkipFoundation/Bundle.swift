@@ -1,5 +1,4 @@
 // Copyright 2023–2026 Skip
-// SPDX-License-Identifier: MPL-2.0
 #if SKIP
 
 public class Bundle : Hashable, SwiftCustomBridged {
@@ -140,7 +139,7 @@ public class Bundle : Hashable, SwiftCustomBridged {
 
     /// Creates a relative path to the given bundle URL
     private func relativeBundleURL(path: String, validate: Bool) -> URL? {
-        let relativeURL = resourceURL?.appendingPathComponent(path.addingPercentEncoding(withAllowedCharacters: CharacterSet.urlQueryAllowed) ?? path)
+        let relativeURL = resourceURL?.appendingPathComponent(path)
         if validate, let relativeURL {
             if relativeURL.scheme == AssetURLProtocol.scheme {
                 // check the AssetManager to see if the URL exists

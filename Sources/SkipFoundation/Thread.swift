@@ -1,5 +1,4 @@
 // Copyright 2023–2026 Skip
-// SPDX-License-Identifier: MPL-2.0
 #if SKIP
 
 public typealias NSThread = Thread
@@ -24,6 +23,11 @@ public struct Thread : Hashable, Sendable, KotlinConverting<java.lang.Thread> {
 
     public var isExecuting: Bool {
         self == Thread.current
+    }
+
+    public var name: String? {
+        get { platformValue.getName() }
+        set { platformValue.setName(newValue ?? "") }
     }
 
     public static var callStackSymbols: [String] {

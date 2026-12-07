@@ -820,7 +820,8 @@ Support levels:
 <li><code>init(_ url: URL)</code></li>
 <li><code>init?(string: String, relativeTo baseURL: URL? = nil)</code></li>
 <li><code>init?(string: String, encodingInvalidCharacters: Bool)</code></li>
-<li><code>init(fileURLWithPath path: String, isDirectory: Bool? = nil, relativeTo base: URL? = nil)</code></li>
+<li><code>init(fileURLWithPath path: String, isDirectory: Bool? = nil, relativeTo base: URL? = nil)</code> (when <code>isDirectory</code> is <code>nil</code>, infers from the path rather than checking the file system)</li>
+<li><code>init(filePath path: String, directoryHint: URL.DirectoryHint = .inferFromPath, relativeTo base: URL? = nil)</code></li>
 <li><code>static func currentDirectory() -> URL</code></li>
 <li><code>static var homeDirectory: URL</code></li>
 <li><code>static var temporaryDirectory: URL</code></li>
@@ -849,10 +850,12 @@ Support levels:
 <li><code>var lastPathComponent: String</code></li>
 <li><code>var pathExtension: String</code></li>
 <li><code>var isFileURL: Bool</code></li>
-<li><code>func appendingPathComponent(_ pathComponent: String) -> URL</code></li>
+<li><code>func appendingPathComponent(_ pathComponent: String) -> URL</code> (infers from the path rather than checking the file system)</li>
 <li><code>mutating func appendPathComponent(_ pathComponent: String)</code></li>
 <li><code>func appendingPathComponent(_ pathComponent: String, isDirectory: Bool) -> URL</code></li>
 <li><code>mutating func appendPathComponent(_ pathComponent: String, isDirectory: Bool)</code></li>
+<li><code>func appending(path: String, directoryHint: URL.DirectoryHint = .inferFromPath) -> URL</code></li>
+<li><code>mutating func append(path: String, directoryHint: URL.DirectoryHint = .inferFromPath)</code></li>
 <li><code>func appendingPathExtension(_ pathExtension: String) -> URL</code></li>
 <li><code>mutating func appendPathExtension(_ pathExtension: String)</code></li>
 <li><code>func deletingLastPathComponent() -> URL</code></li>
@@ -1159,12 +1162,6 @@ let tmpdir = NSTemporaryDirectory()
 None of the other `FileManager.SearchPathDirectory` enumerations are implemented in Skip.
 
 Both `Data` and `String` have the ability to read and write to and from URLs and path strings.
-
-
-## License
-
-This software is licensed under the 
-[Mozilla Public License 2.0](https://www.mozilla.org/MPL/).
 
 ## Editable attributed strings
 
