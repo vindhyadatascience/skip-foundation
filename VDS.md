@@ -41,3 +41,22 @@ All are Skip-transpiler strictness issues in OUR code, not 1.5.0 changes:
   `query(percentEncoded: false)` / `fragment(percentEncoded: false)`). Now both return the raw form. `URL.path` (decoded, trailing
   slash trimmed) already matched; `URL.user`/`password` are unavailable on Android (unchanged). New `VDSURLAccessorTests` runs on
   both runtimes. `swift test`: 1374 tests, 14 skipped, 0 failures.
+
+## 1.5.1 port (RNABrowser-58ug round 2)
+
+Upstream 1.5.1 (released 2026-12-14) was merged into 1.5.0-vds.1 (merge commit on vds/1.5.1). Package.swift is unchanged
+from 1.5.0 (skip >= 1.9.6, skip-lib >= 1.4.1). 1.5.1 contains one change over 1.5.0: 03f7e56 "Prevent NumberFormatter crashes
+with language-only locales on Android (#151)": `Currency.getInstance(locale)` returning null is now skipped in
+NumberFormatter.locale/applyLocalizedPattern instead of assigned (fixes a crash for locales such as "en" without a region).
+
+### Patches carried (all of `git log 1.4.9..1.5.0-vds.1`; none dropped, none touch NumberFormatter.swift)
+- Everything listed under the 1.5.0 section above, including the JSONEncoder pattern-binding fix (b86f74f/78815f9) and the
+  percent-encoded `URL.query`/`URL.fragment` parity patch (d7c6510): 1.5.1 does not touch URL or JSON code, so none can be dropped.
+
+### Conflicts
+- None (clean merge).
+
+### Verification
+- `swift test` with skip 1.9.24-vds.3 line (4b230c1d), skip-lib 1.4.5-vds.3, skip-unit 1.7.2-vds.5 as path dependencies:
+  1375 tests, 14 skipped, 0 failures (includes XCSkipTests JVM run; JUNIT 1078 tests, 0 failed). New upstream test
+  test_percentFormattingWithLanguageOnlyLocale passes on both runtimes.
