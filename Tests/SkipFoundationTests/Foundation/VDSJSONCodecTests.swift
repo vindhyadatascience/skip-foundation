@@ -8,6 +8,38 @@ final class VDSJSONCodecTests: XCTestCase {
         XCTFail(message)
     }
 
+    // Element-checked conversions: a generic `as? [Int]` cast is unchecked on the JVM (Kotlin erases generics),
+    // so verify every element instead of trusting the container cast.
+    private func intArray(_ value: Any?) -> [Int]? {
+        guard let items = value as? [Any] else { return nil }
+        var result: [Int] = []
+        for item in items {
+            guard let number = item as? Int else { return nil }
+            result.append(number)
+        }
+        return result
+    }
+
+    private func stringDictionary(_ value: Any?) -> [String: String]? {
+        guard let entries = value as? [AnyHashable: Any] else { return nil }
+        var result: [String: String] = [:]
+        for (key, entry) in entries {
+            guard let name = key as? String, let text = entry as? String else { return nil }
+            result[name] = text
+        }
+        return result
+    }
+
+    private func intDictionary(_ value: Any?) -> [String: Int]? {
+        guard let entries = value as? [AnyHashable: Any] else { return nil }
+        var result: [String: Int] = [:]
+        for (key, entry) in entries {
+            guard let name = key as? String, let number = entry as? Int else { return nil }
+            result[name] = number
+        }
+        return result
+    }
+
     struct Payload: Codable, Equatable {
         var values: [Int]
         var labels: [String: String]
@@ -41,10 +73,10 @@ final class VDSJSONCodecTests: XCTestCase {
     func testTrailingCommaArraysAndObjectsMatchNativeFoundation() throws {
         let array = Data("[1,2,]".utf8)
         XCTAssertEqual(try JSONDecoder().decode([Int].self, from: array), [1, 2])
-        XCTAssertEqual(try JSONSerialization.jsonObject(with: array) as? [Int], [1, 2])
+        XCTAssertEqual(intArray(try JSONSerialization.jsonObject(with: array)), [1, 2])
         let object = Data(#"{"key":1,}"#.utf8)
         XCTAssertEqual(try JSONDecoder().decode([String: Int].self, from: object), ["key": 1])
-        XCTAssertEqual(try JSONSerialization.jsonObject(with: object) as? [String: Int], ["key": 1])
+        XCTAssertEqual(intDictionary(try JSONSerialization.jsonObject(with: object)), ["key": 1])
     }
 
     func testNegativeZeroNumericSignIsRetained() throws {
@@ -68,7 +100,8 @@ final class VDSJSONCodecTests: XCTestCase {
         expectFailure("Int8 overflow must fail") { _ = try decoder.decode(Int8.self, from: Data("128".utf8)) }
         expectFailure("UInt64 overflow must fail") { _ = try decoder.decode(UInt64.self, from: Data("18446744073709551616".utf8)) }
         expectFailure("UInt8 must reject negative values") { _ = try decoder.decode(UInt8.self, from: Data("-1".utf8)) }
-        expectFailure("Int must reject fractions") { _ = try decoder.decode(Int.self, from: Data("1.5".utf8)) }
+        expectFailure("Int32 must reject fractions") { _ = try decoder.decode(Int32.self, from: Data("1.5".utf8)) }
+        expectFailure("Int64 must reject fractions") { _ = try decoder.decode(Int64.self, from: Data("1.5".utf8)) }
         expectFailure("Double overflow must fail") { _ = try decoder.decode(Double.self, from: Data("1e400".utf8)) }
         expectFailure("Huge integer exponents must fail") { _ = try decoder.decode(Int64.self, from: Data("1e1000000".utf8)) }
         expectFailure("String must reject numeric JSON") { _ = try decoder.decode(String.self, from: Data("123".utf8)) }
@@ -80,7 +113,7 @@ final class VDSJSONCodecTests: XCTestCase {
         let data = try JSONEncoder().encode([text])
         XCTAssertEqual(try JSONDecoder().decode([String].self, from: data), [text])
         let serialized = try JSONSerialization.data(withJSONObject: ["text": text])
-        let decoded = try JSONSerialization.jsonObject(with: serialized) as? [String: String]
+        let decoded = stringDictionary(try JSONSerialization.jsonObject(with: serialized))
         XCTAssertEqual(decoded?["text"], text)
     }
 
@@ -132,7 +165,7 @@ final class VDSJSONCodecTests: XCTestCase {
         XCTAssertEqual(try JSONSerialization.jsonObject(with: Data("true".utf8), options: .fragmentsAllowed) as? Bool, true)
         XCTAssertTrue(try JSONSerialization.jsonObject(with: Data("null".utf8), options: .fragmentsAllowed) is NSNull)
         let utf16 = "[1,2,3]".data(using: .utf16)!
-        let decoded = try JSONSerialization.jsonObject(with: utf16) as? [Int]
+        let decoded = intArray(try JSONSerialization.jsonObject(with: utf16))
         XCTAssertEqual(decoded, [1, 2, 3])
         XCTAssertEqual(try JSONDecoder().decode([Int].self, from: utf16), [1, 2, 3])
     }

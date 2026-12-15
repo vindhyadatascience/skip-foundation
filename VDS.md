@@ -60,3 +60,13 @@ NumberFormatter.locale/applyLocalizedPattern instead of assigned (fixes a crash 
 - `swift test` with skip 1.9.24-vds.3 line (4b230c1d), skip-lib 1.4.5-vds.3, skip-unit 1.7.2-vds.5 as path dependencies:
   1375 tests, 14 skipped, 0 failures (includes XCSkipTests JVM run; JUNIT 1078 tests, 0 failed). New upstream test
   test_percentFormattingWithLanguageOnlyLocale passes on both runtimes.
+
+### Skip 1.9.26 transpiler warnings (RNABrowser-58ug round 2)
+- Built with skip 5f55d99d (1.9.26-vds.1), skip-lib 1.4.5-vds.3, skip-unit 1.7.2-vds.5 as edited path dependencies.
+- VDSJSONCodecTests raised five Skip warnings: four "Kotlin does not preserve generics at runtime" (`as? [Int]`,
+  `as? [String: Int]`, `as? [String: String]` on JSONSerialization results) and one "unable to disambiguate"
+  (`decode(Int.self, ...)`: SkipFoundation has Int32/Int64 overloads only). Fixed at source: the casts go through
+  element-checked helpers (`as? [Any]` / `as? [AnyHashable: Any]`, then each element), which are stricter than the old
+  unchecked JVM cast; the fraction-rejection check now covers both Int32 and Int64.
+- Result: zero Skip transpiler warnings from fork code (the remaining 18 are in unmodified upstream test files).
+  `swift test`: 1375 tests, 14 skipped, 0 failures; JUNIT 1078 tests, 0 failed.
